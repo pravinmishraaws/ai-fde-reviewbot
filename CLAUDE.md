@@ -8,9 +8,8 @@ This is the course project for the AI FDE crash course.
 - `frontend/`: Next.js app. Moderators see `/moderation`.
 - `agent/`: ReviewBot, Python + Strands Agents on Amazon Bedrock. Tests: `cd agent && uv run pytest -q`
 - `infra/` (Terraform) and `agentcore/` (AgentCore CLI): the AWS deployment. Steps in `infra/README.md`.
-- `docs/`: the engagement documents: `client-brief.md` → `discovery.md` → `design.md` (signed-off success criteria + autonomy rule).
-- Skills: `/run-agent`, `/eval`
-- Hooks (`.claude/settings.json`): block commits with AWS keys or `.env`, and block `agentcore deploy` without a passing eval
+- `docs/`: the engagement documents: `client-brief.md` → `discovery.md` → `design.md` (signed-off success criteria + autonomy rule) → `runbook.md` + `results-report.md` (refresh with `/handover`).
+- Skills: `/run-agent`, `/eval`, `/handover`, `/teardown`
 
 ## How moderation works
 1. Every new review is saved as `pending` and isn't public.
