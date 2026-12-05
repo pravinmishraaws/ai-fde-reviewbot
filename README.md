@@ -1,6 +1,6 @@
 # AI Forward Deployed Engineer: ReviewBot
 
-Course project for **AI Forward Deployed Engineer: Ship Your First AI Agent to a Real Business on AWS** by Pravin Mishra.
+Course project for **Forward Deployed Engineer: Ship Your First AI Agent on AWS** by Pravin Mishra.
 
 You are the FDE. The client, **BookReview**, runs this Book Review App. Readers post reviews, and today every review goes public instantly, spam and insults included. You'll deliver **ReviewBot**, an AI review moderator built with Claude on Amazon Bedrock, and hand it over running on AWS.
 
