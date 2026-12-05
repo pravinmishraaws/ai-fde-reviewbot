@@ -88,3 +88,23 @@ axios.interceptors.request.use((config) => {
   }
   return config;
 });
+
+// ---------------------- Moderation (moderators only) ----------------------
+
+export const fetchModerationQueue = async () => {
+  try {
+    const response = await axios.get(`${API_URL}/moderation/queue`);
+    return response.data;
+  } catch (error) {
+    throw new Error(handleApiError(error, "Failed to load the moderation queue"));
+  }
+};
+
+export const decideReview = async (reviewId, status) => {
+  try {
+    const response = await axios.post(`${API_URL}/moderation/reviews/${reviewId}/decision`, { status });
+    return response.data;
+  } catch (error) {
+    throw new Error(handleApiError(error, "Failed to save decision"));
+  }
+};

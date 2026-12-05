@@ -15,6 +15,9 @@ export default function Navbar() {
           <Link href="/" className="text-white hover:underline">Home</Link>
           {user ? (
             <>
+              {user.isModerator && (
+                <Link href="/moderation" className="text-white hover:underline">Moderation</Link>
+              )}
               <span className="text-white font-semibold">{user.name}</span> {/* Display User's Full Name */}
               <button
                 onClick={logout}

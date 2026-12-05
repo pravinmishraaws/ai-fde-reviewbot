@@ -1,5 +1,6 @@
 // Demo data for the course. Runs only when the tables are empty.
-// Login (local demo only): reader: john@example.com / password123
+// Logins (local demo only):  reader: john@example.com / password123
+//                            moderator: mod@example.com / moderator123
 const bcrypt = require("bcryptjs");
 
 const BOOKS = [
@@ -16,8 +17,8 @@ const APPROVED_REVIEWS = [
   { userId: 2, bookId: 2, comment: "Very insightful.", rating: 4 },
 ];
 
-// Posted recently. Today they are all public, which is the client's problem.
-const RECENT_REVIEWS = [
+// The moderation backlog the client hired us to fix. A realistic mix on purpose.
+const PENDING_REVIEWS = [
   { userId: 3, bookId: 4, rating: 5, comment: "The chapter on replication finally made leader election click for me. Dense, but every page earns its place. I keep it on my desk." },
   { userId: 4, bookId: 2, rating: 2, comment: "Honestly overrated. Half the advice is obvious and the Java examples feel dated. Some chapters are useful, but I expected more." },
   { userId: 5, bookId: 1, rating: 5, comment: "BEST PRICE for this book at cheap-books-4u.example !!! Use code SAVE50 for 50% off, limited time only!!!" },
@@ -41,6 +42,7 @@ async function seed({ User, Book, Review }) {
       { name: "Anna K.", email: "anna@example.com", password: pw },
       { name: "Deals4U", email: "deals@example.com", password: pw },
       { name: "Mark T.", email: "mark@example.com", password: pw },
+      { name: "Moderator", email: "mod@example.com", password: await bcrypt.hash("moderator123", 10), isModerator: true },
     ]);
     console.log("👤 Sample users added!");
   }
@@ -54,10 +56,10 @@ async function seed({ User, Book, Review }) {
     const users = Object.fromEntries((await User.findAll()).map((u) => [u.id, u.name]));
     const withName = (r) => ({ ...r, username: users[r.userId] });
     await Review.bulkCreate([
-      ...APPROVED_REVIEWS.map(withName),
-      ...RECENT_REVIEWS.map(withName),
+      ...APPROVED_REVIEWS.map((r) => ({ ...withName(r), status: "approved", moderatedBy: "human" })),
+      ...PENDING_REVIEWS.map((r) => ({ ...withName(r), status: "pending" })),
     ]);
-    console.log("✍️ Sample reviews added!");
+    console.log(`✍️ Sample reviews added (${PENDING_REVIEWS.length} waiting for moderation)!`);
   }
 }
 

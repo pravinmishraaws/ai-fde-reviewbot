@@ -1,0 +1,29 @@
+# Book Review App + ReviewBot
+
+The client's app (Book Review App) and the AI moderation agent we deploy into it (ReviewBot).
+This is the course project for the AI FDE crash course.
+
+## Layout
+- `backend/`: Express + Sequelize API (MySQL, or SQLite with `DB_DIALECT=sqlite`). Tests: `cd backend && npm test`
+- `frontend/`: Next.js app. Moderators see `/moderation`.
+- `agent/`: ReviewBot, Python + Strands Agents on Amazon Bedrock. Tests: `cd agent && uv run pytest -q`
+- `docs/`: the engagement documents: `client-brief.md` → `discovery.md` → `design.md` (signed-off success criteria + autonomy rule).
+- Skills: `/run-agent`
+
+## How moderation works
+1. Every new review is saved as `pending` and isn't public.
+2. The agent calls `GET /api/moderation/pending` and `POST /api/moderation/reviews/:id/recommendation` with the `x-agent-key` header.
+3. `backend/src/moderationPolicy.js` decides the outcome. Only `approve` with confidence ≥ `AUTO_APPROVE_MIN_CONFIDENCE` is published automatically. Everything else is `flagged` for a human.
+4. Moderators (`isModerator`) approve or reject in `/moderation`.
+
+## Rules (non-negotiable)
+- The agent talks to the API only. Never give it database credentials or SQL tools.
+- The agent never sees user IDs, names or emails. Keep `toAgentView` in `moderationController.js` minimal.
+- Business rules (what gets published) live in backend code, not in the prompt.
+- Local settings live in `.env` at the project root.
+- The model is Claude on Amazon Bedrock only. Don't add other model providers.
+- Run both test suites after any change to moderation code.
+
+## Local demo logins
+- Reader: `john@example.com` / `password123`
+- Moderator: `mod@example.com` / `moderator123`

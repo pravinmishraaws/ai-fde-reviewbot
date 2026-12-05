@@ -35,6 +35,10 @@ services:
       DB_PASS: Demo12@Test23
       DB_DIALECT: mysql
       JWT_SECRET: mysecretkey
+      # Shared secret the ReviewBot agent sends as `x-agent-key` (local demo value)
+      AGENT_API_KEY: local-dev-agent-key
+      # Agent may auto-publish an "approve" only at or above this confidence
+      AUTO_APPROVE_MIN_CONFIDENCE: "0.9"
       ALLOWED_ORIGINS: http://localhost:3000
     ports:
       - "3001:3001"

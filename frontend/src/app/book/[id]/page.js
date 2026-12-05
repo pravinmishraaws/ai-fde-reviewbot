@@ -12,6 +12,7 @@ export default function BookDetails() {
   const [newReview, setNewReview] = useState("");
   const [rating, setRating] = useState(5);
   const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
 
   useEffect(() => {
     fetchBookDetails(id).then(setBook).catch(err => console.error(err));
@@ -21,6 +22,7 @@ export default function BookDetails() {
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
 
     if (!user) {
       setError("You must be logged in to post a review.");
@@ -30,7 +32,8 @@ export default function BookDetails() {
     try {
       const token = localStorage.getItem("token");
       const response = await submitReview({ bookId: id, comment: newReview, rating }, token);
-      setReviews([response.review, ...reviews]);
+      // New reviews are moderated first, so they don't appear in the list yet.
+      setNotice(response.message);
       setNewReview("");
     } catch (error) {
       setError(error.response?.data?.message || "Failed to submit review.");
@@ -64,6 +67,7 @@ export default function BookDetails() {
         <form onSubmit={handleReviewSubmit} className="mt-4 p-4 border rounded">
           <h3 className="text-xl">Add a Review</h3>
           {error && <p className="text-red-500">{error}</p>}
+          {notice && <p className="text-green-600">{notice}</p>}
           <textarea
             className="w-full p-2 border rounded mt-2"
             placeholder="Write your review..."

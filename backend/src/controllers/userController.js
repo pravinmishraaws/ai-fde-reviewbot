@@ -47,7 +47,7 @@ module.exports = (sequelize) => {
         // Generate JWT token
         const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: "1h" });
 
-        res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
+        res.json({ token, user: { id: user.id, name: user.name, email: user.email, isModerator: user.isModerator } });
       } catch (error) {
         res.status(500).json({ message: "Server error", error });
       }

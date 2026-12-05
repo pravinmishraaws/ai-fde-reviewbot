@@ -37,6 +37,7 @@ async function createApp(sequelize) {
   app.use("/api/users", require("./routes/userRoutes")(sequelize));
   app.use("/api/books", require("./routes/bookRoutes")(sequelize));
   app.use("/api/reviews", require("./routes/reviewRoutes")(sequelize));
+  app.use("/api/moderation", require("./routes/moderationRoutes")(sequelize));
 
   // Health check route
   app.get("/", (req, res) => {

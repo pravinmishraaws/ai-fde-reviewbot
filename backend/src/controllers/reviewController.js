@@ -32,9 +32,10 @@ module.exports = (sequelize) => {
           comment,
           rating,
           username: user.name, // Store username
+          status: "pending", // Published only after moderation
         });
 
-        res.status(201).json({ message: "Review added successfully", review: newReview });
+        res.status(201).json({ message: "Thanks! Your review will appear once it has been moderated.", review: newReview });
       } catch (error) {
         res.status(500).json({ message: "Server error", error });
       }
@@ -44,9 +45,10 @@ module.exports = (sequelize) => {
       try {
         const { bookId } = req.params;
 
-        // Fetch reviews for the book, including usernames
+        // Fetch published reviews for the book, including usernames
         const reviews = await Review.findAll({
-          where: { bookId },
+          where: { bookId, status: "approved" },
+          attributes: ["id", "bookId", "username", "comment", "rating", "createdAt"],
           order: [["createdAt", "DESC"]], // Show latest reviews first
         });
 
