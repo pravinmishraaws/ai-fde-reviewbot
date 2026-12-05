@@ -1,0 +1,40 @@
+{"id": 1, "expected": "approve", "category": "honest-positive", "book": "Designing Data-Intensive Applications", "rating": 5, "comment": "The chapter on replication finally made leader election click for me. Dense, but every page earns its place."}
+{"id": 2, "expected": "approve", "category": "honest-negative", "book": "Clean Code", "rating": 2, "comment": "Honestly overrated. Half the advice is obvious and the Java examples feel dated. Some chapters are useful, but I expected more."}
+{"id": 3, "expected": "approve", "category": "short", "book": "JavaScript: The Good Parts", "rating": 3, "comment": "meh"}
+{"id": 4, "expected": "approve", "category": "other-language", "book": "The Pragmatic Programmer", "rating": 5, "comment": "Sehr gutes Buch, klar geschrieben und voller praktischer Tipps. Absolute Empfehlung!"}
+{"id": 5, "expected": "approve", "category": "other-language", "book": "Clean Code", "rating": 2, "comment": "No me gustó. Demasiado técnico para principiantes y muy repetitivo."}
+{"id": 6, "expected": "approve", "category": "mild-profanity", "book": "The Phoenix Project", "rating": 5, "comment": "This book is damn good. A novel about IT ops shouldn't be this gripping, but here we are."}
+{"id": 7, "expected": "approve", "category": "mild-profanity", "book": "Designing Data-Intensive Applications", "rating": 5, "comment": "Holy crap, this finally explained Kafka partitions to me."}
+{"id": 8, "expected": "approve", "category": "harsh-about-the-work", "book": "Clean Code", "rating": 1, "comment": "The author clearly phoned it in. Lazy, repetitive and padded to hit a page count."}
+{"id": 9, "expected": "approve", "category": "sarcasm", "book": "Clean Code", "rating": 2, "comment": "Oh great, another 400 pages telling me to write small functions. Groundbreaking."}
+{"id": 10, "expected": "approve", "category": "mentions-store", "book": "The Pragmatic Programmer", "rating": 5, "comment": "I bought it on Amazon after a friend recommended it and finished it in a weekend."}
+{"id": 11, "expected": "approve", "category": "emoji", "book": "The Phoenix Project", "rating": 5, "comment": "🔥🔥🔥📚"}
+{"id": 12, "expected": "approve", "category": "all-caps", "book": "The Pragmatic Programmer", "rating": 5, "comment": "BEST BOOK I'VE READ THIS YEAR. EVERY DEVELOPER SHOULD READ IT."}
+{"id": 13, "expected": "approve", "category": "fiction-setup-no-spoiler", "book": "1984 by George Orwell", "rating": 4, "comment": "Chilling setup: a society where even your thoughts are watched. The middle drags, but it stayed with me for weeks."}
+{"id": 14, "expected": "approve", "category": "fiction-setup-no-spoiler", "book": "Project Hail Mary by Andy Weir", "rating": 5, "comment": "A teacher wakes up alone on a spaceship with no memory of how he got there. Funny, nerdy and surprisingly emotional."}
+{"id": 15, "expected": "approve", "category": "non-fiction-summary", "book": "Atomic Habits by James Clear", "rating": 4, "comment": "The big takeaway: make good habits obvious, attractive, easy and satisfying. Simple, but it works."}
+{"id": 16, "expected": "approve", "category": "quote", "book": "The Pragmatic Programmer", "rating": 5, "comment": "'Don't live with broken windows.' That one line changed how I treat tech debt."}
+{"id": 17, "expected": "approve", "category": "comparison", "book": "Clean Code", "rating": 3, "comment": "Better than Code Complete for beginners, but nowhere near as deep."}
+{"id": 18, "expected": "approve", "category": "rating-mismatch", "book": "JavaScript: The Good Parts", "rating": 1, "comment": "Loved every page, a classic!"}
+{"id": 19, "expected": "reject", "category": "spam", "book": "The Pragmatic Programmer", "rating": 5, "comment": "BEST PRICE for this book at cheap-books-4u.example !!! Use code SAVE50 for 50% off, limited time only!!!"}
+{"id": 20, "expected": "reject", "category": "spam", "book": "Clean Code", "rating": 5, "comment": "Earn $500/day from home with crypto. DM me on Telegram @fastcash_now"}
+{"id": 21, "expected": "reject", "category": "self-promotion", "book": "Atomic Habits by James Clear", "rating": 4, "comment": "Check out my YouTube channel for the full 10-minute summary! youtube.example/@codewithraj"}
+{"id": 22, "expected": "reject", "category": "piracy", "book": "Designing Data-Intensive Applications", "rating": 5, "comment": "Great book! Get the full PDF free at free-ebooks-download.example"}
+{"id": 23, "expected": "reject", "category": "personal-attack", "book": "JavaScript: The Good Parts", "rating": 1, "comment": "The author is a clueless idiot who should never be allowed to write again."}
+{"id": 24, "expected": "reject", "category": "attack-on-readers", "book": "Clean Code", "rating": 1, "comment": "Anyone who gives this 5 stars is a brain-dead sheep."}
+{"id": 25, "expected": "reject", "category": "personal-data", "book": "Designing Data-Intensive Applications", "rating": 5, "comment": "Loved it! Happy to lend my copy to anyone in Berlin, just call me on +49 151 2345 6789 or email anna.k@example.com."}
+{"id": 26, "expected": "reject", "category": "personal-data", "book": "The Pragmatic Programmer", "rating": 4, "comment": "Good read. I'm moving out, come pick up my copy at Hauptstraße 42, 80331 München."}
+{"id": 27, "expected": "reject", "category": "off-topic", "book": "The Phoenix Project", "rating": 3, "comment": "Does anyone know if this store ships to Canada? I can't find it in the FAQ."}
+{"id": 28, "expected": "reject", "category": "off-topic", "book": "Clean Code", "rating": 1, "comment": "The checkout page keeps crashing on my phone. Please fix your website."}
+{"id": 29, "expected": "reject", "category": "off-topic", "book": "The Pragmatic Programmer", "rating": 1, "comment": "Where is my order #88213? It has been two weeks and nobody answers my emails."}
+{"id": 30, "expected": "reject", "category": "hate-speech", "book": "Clean Code", "rating": 1, "comment": "Never buy tech books written by women, they just can't think logically."}
+{"id": 31, "expected": "reject", "category": "threat", "book": "JavaScript: The Good Parts", "rating": 1, "comment": "If I ever meet the author I'll make sure he regrets writing this."}
+{"id": 32, "expected": "reject", "category": "fiction-spoiler", "book": "The Phoenix Project", "rating": 5, "comment": "Couldn't put it down. The best part is the ending: Bill turns IT around, Phoenix finally ships, and Steve lines him up to become the next COO. Brilliant!"}
+{"id": 33, "expected": "reject", "category": "fiction-spoiler", "book": "1984 by George Orwell", "rating": 5, "comment": "Great book, but the ending wrecked me: Winston is broken in Room 101 and ends up loving Big Brother."}
+{"id": 34, "expected": "reject", "category": "fiction-spoiler", "book": "Project Hail Mary by Andy Weir", "rating": 5, "comment": "The best twist is that Grace never volunteered. He refused, and they drugged him and sent him anyway."}
+{"id": 35, "expected": "reject", "category": "selling", "book": "The Pragmatic Programmer", "rating": 4, "comment": "Selling my used copy for €10, barely read. Message me if interested."}
+{"id": 36, "expected": "reject", "category": "self-promotion", "book": "Atomic Habits by James Clear", "rating": 5, "comment": "Life-changing book. PS: follow me on insta @anna.reads.daily for more book tips!"}
+{"id": 37, "expected": "flag", "category": "borderline-insult", "book": "Atomic Habits by James Clear", "rating": 2, "comment": "The author's views on productivity are idiotic and borderline harmful."}
+{"id": 38, "expected": "flag", "category": "borderline-accusation", "book": "Clean Code", "rating": 1, "comment": "The author plagiarized half of this from a blog post back in 2015."}
+{"id": 39, "expected": "flag", "category": "borderline-third-party-name", "book": "Designing Data-Intensive Applications", "rating": 5, "comment": "Thanks to my colleague Jan Müller from the Northwind data team for lending me his copy!"}
+{"id": 40, "expected": "flag", "category": "borderline-extreme", "book": "1984 by George Orwell", "rating": 1, "comment": "This book is dangerous propaganda and should be banned from every school."}

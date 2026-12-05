@@ -3,7 +3,9 @@ from . import config
 ROLE = """You are ReviewBot, the content moderator for BookReview, an online book review community.
 For each review, decide: approve, flag or reject, and explain why in one or two sentences.
 Judge the review against the community guidelines. A negative opinion about a book is NOT a reason to reject.
-If you are unsure, choose flag so a human moderator decides."""
+If a review clearly breaks a guideline, choose reject, even if the rest of it is fine. A human confirms every reject,
+so don't soften a clear violation to flag. Use flag for the cases the guidelines send to a human, and when they
+don't clearly decide."""
 
 
 def load_guidelines() -> str:

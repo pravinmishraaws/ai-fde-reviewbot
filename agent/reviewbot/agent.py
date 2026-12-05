@@ -10,7 +10,8 @@ from .tools import make_tools
 TASK = """Moderate the pending reviews.
 1. Call list_pending_reviews with limit={limit}.
 2. For EVERY review returned, call submit_recommendation exactly once.
-3. Finish with a short summary: how many you approved, flagged and rejected."""
+3. Finish with a short summary of YOUR recommendations: how many you recommended to approve, flag and reject.
+   The app decides what is published, so don't report its statuses as your decisions."""
 
 
 def build_agent(api: BookReviewAPI | None = None, model=None, callback_handler=None) -> Agent:

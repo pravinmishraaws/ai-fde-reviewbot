@@ -3,6 +3,7 @@
     uv run reviewbot classify "Great book!" --rating 5
     uv run reviewbot classify "Great book!" --no-guidelines
     uv run reviewbot run --limit 10
+    uv run reviewbot eval
 """
 
 import argparse
@@ -25,6 +26,9 @@ def main() -> None:
 
     r = sub.add_parser("run", help="Moderate pending reviews in the Book Review App")
     r.add_argument("--limit", type=int, default=10)
+
+    e = sub.add_parser("eval", help="Score the agent on the golden set (exit code 1 if criteria fail)")
+    e.add_argument("--workers", type=int, default=8, help="Parallel model calls")
 
     args = parser.parse_args()
     print(f"model: {config.BEDROCK_MODEL_ID} ({config.AWS_REGION})")
@@ -57,6 +61,12 @@ def _run(args, parser) -> None:
             parser.error("AGENT_API_KEY is not set. Copy .env.example to .env in the project root")
         moderate_pending(limit=args.limit)  # streams the agent's work to the terminal
         print()
+
+    elif args.command == "eval":
+        from .evals import main as run_eval
+
+        if not run_eval(workers=args.workers):
+            sys.exit(1)
 
 
 if __name__ == "__main__":

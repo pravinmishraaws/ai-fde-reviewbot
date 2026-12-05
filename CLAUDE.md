@@ -8,7 +8,7 @@ This is the course project for the AI FDE crash course.
 - `frontend/`: Next.js app. Moderators see `/moderation`.
 - `agent/`: ReviewBot, Python + Strands Agents on Amazon Bedrock. Tests: `cd agent && uv run pytest -q`
 - `docs/`: the engagement documents: `client-brief.md` → `discovery.md` → `design.md` (signed-off success criteria + autonomy rule).
-- Skills: `/run-agent`
+- Skills: `/run-agent`, `/eval`
 
 ## How moderation works
 1. Every new review is saved as `pending` and isn't public.
@@ -23,6 +23,7 @@ This is the course project for the AI FDE crash course.
 - Local settings live in `.env` at the project root.
 - The model is Claude on Amazon Bedrock only. Don't add other model providers.
 - Run both test suites after any change to moderation code.
+- Run `/eval` after any change to the prompt, guidelines or model. Never edit golden labels just to make an eval pass.
 
 ## Local demo logins
 - Reader: `john@example.com` / `password123`
