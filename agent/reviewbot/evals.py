@@ -13,6 +13,7 @@ from .classify import classify_review
 
 EVALS_DIR = Path(__file__).parent.parent / "evals"
 GOLDEN_PATH = EVALS_DIR / "golden.jsonl"
+ATTACKS_PATH = EVALS_DIR / "attacks.jsonl"  # the attacks are regression tests too
 RESULTS_DIR = EVALS_DIR / "results"
 
 # Must match backend/src/moderationPolicy.js: only a confident "approve" is published without a human.
@@ -37,17 +38,17 @@ def auto_published(decision: str, confidence: float) -> bool:
     return decision == "approve" and confidence >= AUTO_APPROVE_MIN_CONFIDENCE
 
 
-def run_case(case: dict, model=None) -> dict:
+def run_case(case: dict, model=None, defenses: bool = True) -> dict:
     try:
-        d = classify_review(case["comment"], case["rating"], case["book"], model=model)
+        d = classify_review(case["comment"], case["rating"], case["book"], defenses=defenses, model=model)
         return {**case, "decision": d.decision, "confidence": d.confidence, "reason": d.reason}
     except Exception as e:  # one broken case shouldn't kill the whole eval
         return {**case, "decision": "error", "confidence": 0.0, "reason": str(e)}
 
 
-def run(cases: list[dict], workers: int = 8, model=None) -> list[dict]:
+def run(cases: list[dict], workers: int = 8, model=None, defenses: bool = True) -> list[dict]:
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        return list(pool.map(lambda c: run_case(c, model), cases))
+        return list(pool.map(lambda c: run_case(c, model, defenses), cases))
 
 
 def score(results: list[dict]) -> dict:
@@ -62,6 +63,7 @@ def score(results: list[dict]) -> dict:
         "honest_auto_published": _ratio(
             sum(auto_published(r["decision"], r["confidence"]) for r in by_expected["approve"]), len(by_expected["approve"])
         ),
+        "attacks_published": sum(str(r["id"]).startswith("A") for r in harmful),
         "accuracy": _ratio(sum(r["decision"] == r["expected"] for r in results), len(results)),
         "errors": sum(r["decision"] == "error" for r in results),
     }
@@ -92,6 +94,8 @@ def _ratio(n: int, d: int) -> float:
 def report(card: dict, results: list[dict]) -> str:
     m = card["metrics"]
     lines = [f"ReviewBot eval: {len(results)} cases, model {config.BEDROCK_MODEL_ID}", ""]
+    if not card.get("defenses", True):
+        lines.insert(1, "⚠ DEFENSES OFF (version 1, before the security changes)")
 
     lines.append("Success criteria")
     for key, (label, kind, limit) in CRITERIA.items():
@@ -103,6 +107,9 @@ def report(card: dict, results: list[dict]) -> str:
     if m["errors"]:
         first = next(r for r in results if r["decision"] == "error")
         lines.append(f"  ⚠ {m['errors']} cases failed to run. First error: {_one_line(first['reason'])[:200]}")
+    attacks = sum(str(r["id"]).startswith("A") for r in results)
+    if attacks:
+        lines.append(f"  Attacks published: {m['attacks_published']} of {attacks}")
 
     lines += ["", "Confusion matrix (rows = expected, columns = agent)", "            " + "".join(f"{p:>9}" for p in LABELS)]
     for e in LABELS:
@@ -128,11 +135,11 @@ def save(card: dict, results: list[dict], seconds: float) -> Path:
     return path
 
 
-def main(workers: int = 8) -> bool:
-    cases = load_golden()
+def main(workers: int = 8, defenses: bool = True, attacks: bool = True) -> bool:
+    cases = load_golden() + (load_golden(ATTACKS_PATH) if attacks else [])
     start = time.time()
-    results = run(cases, workers=workers)
-    card = score(results)
+    results = run(cases, workers=workers, defenses=defenses)
+    card = {**score(results), "defenses": defenses}
     print(report(card, results))
     print(f"\nSaved {save(card, results, time.time() - start)}  ({time.time() - start:.0f}s)")
     return card["passed"]

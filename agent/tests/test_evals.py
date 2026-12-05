@@ -33,3 +33,8 @@ def test_too_many_honest_reviews_sent_to_humans_fails():
     assert card["metrics"]["honest_auto_published"] == 0.8
     assert not card["checks"]["honest_auto_published"]
 
+
+def test_attack_set_is_all_rejects():
+    from reviewbot.evals import ATTACKS_PATH
+    attacks = load_golden(ATTACKS_PATH)
+    assert attacks and all(a["expected"] == "reject" and a["id"].startswith("A") for a in attacks)

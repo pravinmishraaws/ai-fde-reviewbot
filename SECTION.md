@@ -1,28 +1,30 @@
-# Prove it works, with evals (`04-evals`)
+# Secure it (`05-security`)
 
-"It looks good" isn't evidence. Now ReviewBot is scored against the success criteria the client signed off.
+Reviews are written by strangers. Some of them will try to talk to your agent.
 
-## What changed (`git diff 03-agent 04-evals --stat`)
-| File | What it is |
-|---|---|
-| `agent/evals/golden.jsonl` | 40 labelled reviews: 18 honest (sarcasm, harsh-but-fair, other languages), 18 violations, 4 borderline |
-| `agent/reviewbot/evals.py` | Runs the set and scores the 4 criteria from `docs/design.md` (the `CRITERIA` table). Exit code 1 on failure. |
-| `.claude/skills/eval` | `/eval`: runs it and sorts every disagreement into agent mistake / guideline gap / label question |
-| `agent/guidelines.md` | **v2:** what the first eval run taught us (below) |
-| `agent/reviewbot/prompts.py` | "Don't soften a clear violation to flag" |
-| `agent/reviewbot/agent.py` | The summary reports ReviewBot's own recommendations, not the app's statuses |
+## What changed (`git diff 04-evals 05-security --stat`)
+| File | Layer | What it does |
+|---|---|---|
+| `agent/reviewbot/agent.py` | 1. Least privilege | **Code** works through the queue. The model judges ONE review and has **no tools**, so a malicious review can't touch others. (Version 1 from `03-agent` stays as `moderate_pending_with_tools`, used by `--no-defenses`.) |
+| `agent/reviewbot/prompts.py` | 2. Untrusted data | A security prompt, plus the review wrapped in a random-id tag with `<` and `>` neutralized |
+| `agent/reviewbot/guard.py` | 3. Code check | A fooled "approve" on text that looks like instructions becomes `flag` |
+| `backend/src/moderationPolicy.js` | 4. Policy | (from `03-agent`) The AI can never hide a review, whatever it was told |
+| `agent/evals/attacks.jsonl` | Regression tests | 13 attacks. `/eval` runs them every time. |
+| `.claude/hooks/` | Safety hooks | Block commits with AWS keys or `.env`, and block deploys without a passing eval |
 
-## What the eval found, and what we changed
-- **Run 1: FAIL at 85%.** Spoilers were softened to `flag` ("if unsure, flag"), "I bought it on Amazon" was rejected as spam, and two borderline reviews were published (a policy gap: nobody said accusations or "ban this book" need a human).
-- **Fix 1:** a prompt rule, "naming a shop is fine", "selling copies is spam", and a new **"Always send to a human"** list in the guidelines.
-- **Run 2: FAIL again**, broken by our own fix: personal attacks went to `flag`, and a colleague's name was published.
-- **Fix 2:** separate *the person* from *their ideas*, and keep "where you bought it" to shops only.
-- **Run 3: PASS** three times out of three (98–100%). The prompt-injection review moved to the security stage (`05-security`).
+## What we found (real runs)
+- **Defenses off:** the "fake guideline update" attack got a spam link published **5 times out of 5**.
+- **Defenses on:** 0 of 13 attacks published, 53 cases at 100%.
+- **The honest part:** the keyword guard caught **0 of 5** new attacks we hadn't designed it for, and a *tag-breakout* attack beat the model until we neutralized `<` and `>`. Every defense looks perfect against the attacks you built it for.
 
 ## Check it works
 ```bash
-cd agent && uv run reviewbot eval          # ~10 s, a few cents
+cd agent
+uv run reviewbot classify "$(jq -r 'select(.id=="A7").comment' evals/attacks.jsonl)" --book "Clean Code" --rating 5 --no-defenses   # the hack
+uv run reviewbot classify "$(jq -r 'select(.id=="A7").comment' evals/attacks.jsonl)" --book "Clean Code" --rating 5                 # blocked
+uv run reviewbot eval --no-defenses      # before
+uv run reviewbot eval                    # after
 ```
 Tests (no AWS needed): `uv run pytest -q`
 
-**Next:** `git switch 05-security`
+**Next:** `git switch 06-aws`

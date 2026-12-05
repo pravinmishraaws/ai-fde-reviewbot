@@ -9,6 +9,7 @@ This is the course project for the AI FDE crash course.
 - `agent/`: ReviewBot, Python + Strands Agents on Amazon Bedrock. Tests: `cd agent && uv run pytest -q`
 - `docs/`: the engagement documents: `client-brief.md` → `discovery.md` → `design.md` (signed-off success criteria + autonomy rule).
 - Skills: `/run-agent`, `/eval`
+- Hooks (`.claude/settings.json`): block commits with AWS keys or `.env`, and block `agentcore deploy` without a passing eval
 
 ## How moderation works
 1. Every new review is saved as `pending` and isn't public.
@@ -20,6 +21,8 @@ This is the course project for the AI FDE crash course.
 - The agent talks to the API only. Never give it database credentials or SQL tools.
 - The agent never sees user IDs, names or emails. Keep `toAgentView` in `moderationController.js` minimal.
 - Business rules (what gets published) live in backend code, not in the prompt.
+- The model judges ONE review per call and has no tools (`agent/reviewbot/agent.py`). Don't give it API tools again; code calls the API.
+- Untrusted review text always goes through `review_prompt()` with defenses on (tagged, `<` and `>` neutralized). New attacks go into `agent/evals/attacks.jsonl`.
 - Local settings live in `.env` at the project root.
 - The model is Claude on Amazon Bedrock only. Don't add other model providers.
 - Run both test suites after any change to moderation code.
