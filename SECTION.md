@@ -1,25 +1,21 @@
-# Start here (`00-client-app`)
+# The FDE role, discovery and design (`02-design`)
 
-This is **the client's app as they handed it over**: Next.js frontend, Express API, MySQL. Readers can log in, browse books and post reviews.
+No code yet. On real engagements, these documents decide whether the project succeeds.
 
-## The problem you're here to fix
-Start the app and open a book. The recent reviews include spam with discount codes, a personal attack, someone's phone number, an off-topic question, a spoiler and a prompt injection. **All of them are public.** There's no moderation at all.
+## What's new
+| File | What it is |
+|---|---|
+| `docs/client-brief.md` | The client's own words: the problem, 3 stakeholders, the worst-case rule, constraints, plus their community guidelines |
+| `docs/discovery.md` | Who we talked to, the 7 discovery questions, and the use-case scorecard (why an agent, and why not full automation) |
+| `docs/design.md` | **Signed off:** 4 success criteria with numbers, the autonomy rule, the architecture, and responsible AI |
 
-## Fixes we made so it runs at all (a typical FDE day one)
-The app had a few latent bugs. We fixed only what was needed to run it, and noted each one for the client:
+## The three decisions that shape everything after this
+1. **Pending first:** no review is public until it's approved.
+2. **The AI may publish, but never remove.** Only a confident approve (≥ 0.9) goes live without a human, and that's enforced in code, not in the prompt.
+3. **Success is measured with numbers** the client agreed to: 0 harmful reviews published, ≥ 90% / ≥ 90% / ≥ 85%.
 
-| File | Bug | Fix |
-|---|---|---|
-| `backend/package.json` | `jsonwebtoken` 9.0.2 crashes on current Node.js | 9.0.3 |
-| `frontend/src/services/api.js`, `app/page.js` | The home page and the rest of the app disagreed on whether the API URL includes `/api` | One API client, and the URL always includes `/api` |
-| `docker-compose.yml` | Placeholder IPs (`<BACKEND PUBLIC IP>`) | Works on `localhost` out of the box |
-| `backend/src/data/seed.js` | Seeded users had unhashed passwords, so nobody could log in | Hashed demo logins, plus realistic recent reviews |
-| `backend/src/config/db.js` | Required MySQL with SSL | Optional SQLite mode (`DB_DIALECT=sqlite`) for machines without Docker |
-| `*/Dockerfile` | Node 18 (end of life) | Node 22, plus `.dockerignore` |
+## Try it
+Role-play the sign-off. In Claude Code:
+> You are Maria Keller, Head of Trust & Safety at BookReview (read docs/client-brief.md). Challenge my design in docs/design.md with your 6 hardest questions, one at a time. Don't accept vague answers.
 
-## Check it works
-```bash
-cd backend && npm install && DB_DIALECT=sqlite npm start
-curl -s localhost:3001/api/reviews/1     # spam is public right now
-```
-**Next:** `git switch 02-design`
+**Next:** `git switch 03-agent`
