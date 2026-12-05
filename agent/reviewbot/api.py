@@ -6,10 +6,10 @@ from . import config
 
 
 class BookReviewAPI:
-    def __init__(self, base_url: str = config.BOOKREVIEW_API_URL, agent_key: str = config.AGENT_API_KEY, transport=None):
+    def __init__(self, base_url: str = config.BOOKREVIEW_API_URL, agent_key: str | None = None, transport=None):
         self._http = httpx.Client(
             base_url=base_url,
-            headers={"x-agent-key": agent_key},
+            headers={"x-agent-key": agent_key if agent_key is not None else config.agent_api_key()},
             timeout=10,
             transport=transport,
         )

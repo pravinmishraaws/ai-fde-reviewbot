@@ -1,0 +1,4 @@
+# Optional. By default the app is uploaded from this folder (see artifacts.tf).
+# To deploy from Git instead, copy this file to terraform.tfvars and set:
+# app_repo_url = "https://github.com/<your-github-user>/ai-fde-reviewbot.git"
+# app_repo_ref = "06-aws"

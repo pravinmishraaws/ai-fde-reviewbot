@@ -1,6 +1,7 @@
 const ReviewModel = require("../models/Review");
 const BookModel = require("../models/Book");
 const UserModel = require("../models/User");
+const { triggerModeration } = require("../agentTrigger");
 
 module.exports = (sequelize) => {
   const Review = ReviewModel(sequelize);
@@ -36,6 +37,7 @@ module.exports = (sequelize) => {
         });
 
         res.status(201).json({ message: "Thanks! Your review will appear once it has been moderated.", review: newReview });
+        triggerModeration();
       } catch (error) {
         res.status(500).json({ message: "Server error", error });
       }

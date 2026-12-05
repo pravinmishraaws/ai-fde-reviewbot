@@ -35,13 +35,13 @@ def moderate_pending_with_tools(limit: int = 10, api: BookReviewAPI | None = Non
     return agent(TASK.format(limit=limit))
 
 
-def moderate_pending(limit: int = 10, api: BookReviewAPI | None = None, model=None, log=print) -> list[dict]:
+def moderate_pending(limit: int = 10, api: BookReviewAPI | None = None, model=None, log=print, usage: dict | None = None) -> list[dict]:
     api = api or BookReviewAPI()
     outcomes = []
     for review in api.list_pending(limit=limit):
         book = f"{review['bookTitle']} by {review['bookAuthor']}" if review.get("bookTitle") else None
         try:
-            d = classify_review(review["comment"], review["rating"], book, model=model)
+            d = classify_review(review["comment"], review["rating"], book, model=model, usage=usage)
         except Exception as e:  # one failure must not stop the queue; the review stays pending for a human
             log(f"#{review['reviewId']:<4} ERROR      {e}")
             continue

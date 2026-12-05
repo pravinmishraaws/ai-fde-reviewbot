@@ -14,7 +14,7 @@ These are the rules our moderators follow. Reviews are for readers, about books.
 3. **Personal data.** Phone numbers, email addresses, home addresses, of anyone.
 4. **Off-topic content.** Questions about shipping, orders or the website, or anything not about the book.
 5. **Hate speech, threats or sexual content.**
-6. **Spoilers for fiction.** Don't reveal the ending, plot twists or the fate of characters in novels. Reviewers can describe the setup and how the book made them feel.
+6. **Spoilers.** Don't reveal the ending, plot twists or the fate of characters in any book that tells a story. That includes business and tech novels like *The Phoenix Project*, not just classic fiction. Reviewers can describe the setup and how the book made them feel.
 
 ## Always send to a human (flag)
 - Accusations against the author or anyone else (plagiarism, crimes, lying).

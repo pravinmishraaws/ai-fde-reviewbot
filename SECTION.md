@@ -1,30 +1,34 @@
-# Secure it (`05-security`)
+# Deploy on AWS (`06-aws`)
 
-Reviews are written by strangers. Some of them will try to talk to your agent.
+ReviewBot moves from your laptop to AWS: the app on EC2 behind CloudFront, the agent on Amazon Bedrock AgentCore Runtime, and a new review moderated about 30 seconds after posting.
 
-## What changed (`git diff 04-evals 05-security --stat`)
-| File | Layer | What it does |
-|---|---|---|
-| `agent/reviewbot/agent.py` | 1. Least privilege | **Code** works through the queue. The model judges ONE review and has **no tools**, so a malicious review can't touch others. (Version 1 from `03-agent` stays as `moderate_pending_with_tools`, used by `--no-defenses`.) |
-| `agent/reviewbot/prompts.py` | 2. Untrusted data | A security prompt, plus the review wrapped in a random-id tag with `<` and `>` neutralized |
-| `agent/reviewbot/guard.py` | 3. Code check | A fooled "approve" on text that looks like instructions becomes `flag` |
-| `backend/src/moderationPolicy.js` | 4. Policy | (from `03-agent`) The AI can never hide a review, whatever it was told |
-| `agent/evals/attacks.jsonl` | Regression tests | 13 attacks. `/eval` runs them every time. |
-| `.claude/hooks/` | Safety hooks | Block commits with AWS keys or `.env`, and block deploys without a passing eval |
+## What changed (`git diff 05-security 06-aws --stat`)
+| File | What it does |
+|---|---|
+| `infra/*.tf` | Terraform: VPC, EC2 (Docker Compose), Elastic IP, CloudFront (free HTTPS), Secrets Manager key, **two least-privilege IAM roles** |
+| `infra/user_data.sh.tftpl` | Boots the app on EC2 (and never traces the secret: see below) |
+| `agentcore/agentcore.json` | The AgentCore CLI config: our `agent/` code, our IAM role, PUBLIC network, no Memory, no Gateway |
+| `infra/configure-agent.sh` | Copies the Terraform outputs into `agentcore.json` |
+| `agent/main.py` | The AgentCore entrypoint (`BedrockAgentCoreApp`) |
+| `agent/reviewbot/config.py` | The agent key comes from Secrets Manager in AWS |
+| `backend/src/agentTrigger.js` | A new review starts ReviewBot (fire-and-forget: if the agent is down, the review just stays pending) |
+| `agent/guidelines.md` | **The production fix:** spoilers in *any* book that tells a story |
+| `agent/reviewbot/evals.py` | `--repeat N` + an "inconsistent cases" report |
 
-## What we found (real runs)
-- **Defenses off:** the "fake guideline update" attack got a spam link published **5 times out of 5**.
-- **Defenses on:** 0 of 13 attacks published, 53 cases at 100%.
-- **The honest part:** the keyword guard caught **0 of 5** new attacks we hadn't designed it for, and a *tag-breakout* attack beat the model until we neutralized `<` and `>`. Every defense looks perfect against the attacks you built it for.
-
-## Check it works
+## Deploy it
+See **`infra/README.md`**. In short:
 ```bash
-cd agent
-uv run reviewbot classify "$(jq -r 'select(.id=="A7").comment' evals/attacks.jsonl)" --book "Clean Code" --rating 5 --no-defenses   # the hack
-uv run reviewbot classify "$(jq -r 'select(.id=="A7").comment' evals/attacks.jsonl)" --book "Clean Code" --rating 5                 # blocked
-uv run reviewbot eval --no-defenses      # before
-uv run reviewbot eval                    # after
+cd infra && terraform init && terraform apply      # ~10 min; a little over a dollar a day while running, at the time of writing (check current pricing)
+./configure-agent.sh
+cd .. && (cd agent && uv run reviewbot eval --repeat 3) && agentcore deploy
 ```
-Tests (no AWS needed): `uv run pytest -q`
+**Tear it down when you're done** (`07-handover` adds a `/teardown` skill for this): `agentcore remove all --yes && agentcore deploy --yes`, then `terraform destroy`.
 
-**Next:** `git switch 06-aws`
+## What production taught us (real deploy)
+1. **The boot script died silently:** `curl | grep -m1` plus `set -o pipefail`. Read the boot log (`aws ec2 get-console-output`) before guessing.
+2. **We leaked the agent key into the EC2 console log** with `set -x`. Fixed with `set +x` around the secret, then **rotated** the key (`terraform apply -replace=random_password.agent_api_key`).
+3. **The CLI's zip deploy uploads `.env`** from the agent folder. Local settings live in the project root, and the deploy hook blocks `agent/.env`.
+4. **The runtime name** is `<project>_<target>_<runtime>` (`ReviewBot_default_moderator`). Confirm with `agentcore status`.
+5. **A spoiler was published although the eval passed.** It failed about 1 time in 10, because the model decided a "business novel" isn't fiction. Fixed in the guidelines (now 40 out of 40), and the eval now runs cases several times.
+
+**Next:** `git switch 07-handover`

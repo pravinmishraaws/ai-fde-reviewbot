@@ -15,6 +15,7 @@ def classify_review(
     with_guidelines: bool = True,
     defenses: bool = True,
     model=None,
+    usage: dict | None = None,
 ) -> ModerationDecision:
     agent = Agent(
         model=model or bedrock_model(),
@@ -23,6 +24,9 @@ def classify_review(
     )
     result = agent(review_prompt(comment, rating, book, defenses), structured_output_model=ModerationDecision)
     decision = result.structured_output
+    if usage is not None:  # add this call's tokens to the caller's running total
+        for k in ("inputTokens", "outputTokens"):
+            usage[k] = usage.get(k, 0) + result.metrics.accumulated_usage.get(k, 0)
 
     signals = injection_signals(comment) if defenses else []
     if signals and decision.decision == "approve":

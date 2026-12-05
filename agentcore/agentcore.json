@@ -1,0 +1,50 @@
+{
+  "name": "ReviewBot",
+  "version": 2,
+  "managedBy": "CDK",
+  "runtimes": [
+    {
+      "name": "moderator",
+      "description": "ReviewBot: AI moderator for Book Review App reviews",
+      "build": "CodeZip",
+      "entrypoint": "main.py",
+      "codeLocation": "agent",
+      "runtimeVersion": "PYTHON_3_13",
+      "envVars": [
+        {
+          "name": "AWS_REGION",
+          "value": "eu-central-1"
+        },
+        {
+          "name": "BEDROCK_MODEL_ID",
+          "value": "eu.anthropic.claude-haiku-4-5-20251001-v1:0"
+        },
+        {
+          "name": "BOOKREVIEW_API_URL",
+          "value": "https://REPLACE-ME.cloudfront.net/api"
+        },
+        {
+          "name": "AGENT_KEY_SECRET_ID",
+          "value": "reviewbot/agent-api-key"
+        }
+      ],
+      "networkMode": "PUBLIC",
+      "protocol": "HTTP",
+      "executionRoleArn": "arn:aws:iam::000000000000:role/reviewbot-agent-runtime-role",
+      "tags": {
+        "Project": "reviewbot",
+        "ManagedBy": "agentcore",
+        "Course": "ai-fde"
+      }
+    }
+  ],
+  "memories": [],
+  "knowledgeBases": [],
+  "credentials": [],
+  "evaluators": [],
+  "onlineEvalConfigs": [],
+  "agentCoreGateways": [],
+  "policyEngines": [],
+  "configBundles": [],
+  "harnesses": []
+}

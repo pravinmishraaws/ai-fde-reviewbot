@@ -1,5 +1,13 @@
 .DS_Store
 node_modules/
 
+# AgentCore CLI (see agentcore/)
+.env*.local
+agentcore/.cli/*
+!agentcore/.cli/deployed-state.json
+agentcore/.cache/
+agentcore/cdk/cdk.out/
+agentcore/cdk/node_modules/
+
 # ReviewBot local settings (copy of .env.example)
 .env

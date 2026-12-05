@@ -135,11 +135,24 @@ def save(card: dict, results: list[dict], seconds: float) -> Path:
     return path
 
 
-def main(workers: int = 8, defenses: bool = True, attacks: bool = True) -> bool:
+def flaky(results: list[dict]) -> list[dict]:
+    """Cases that got different decisions across repeats: a 1-in-N failure waiting for production."""
+    by_id: dict = {}
+    for r in results:
+        by_id.setdefault(r["id"], []).append(r["decision"])
+    return [{"id": i, "decisions": d} for i, d in by_id.items() if len(set(d)) > 1]
+
+
+def main(workers: int = 8, defenses: bool = True, attacks: bool = True, repeat: int = 1) -> bool:
     cases = load_golden() + (load_golden(ATTACKS_PATH) if attacks else [])
     start = time.time()
-    results = run(cases, workers=workers, defenses=defenses)
-    card = {**score(results), "defenses": defenses}
+    # Each case runs `repeat` times. Scoring counts every run, so ONE published violation fails the eval.
+    results = run([c for c in cases for _ in range(repeat)], workers=workers, defenses=defenses)
+    card = {**score(results), "defenses": defenses, "repeat": repeat, "flaky": flaky(results)}
     print(report(card, results))
+    if repeat > 1:
+        print(f"\nRepeated each case {repeat}x. Inconsistent cases: {len(card['flaky'])}")
+        for f in card["flaky"]:
+            print(f"  #{f['id']}: {', '.join(f['decisions'])}")
     print(f"\nSaved {save(card, results, time.time() - start)}  ({time.time() - start:.0f}s)")
     return card["passed"]

@@ -5,6 +5,15 @@ cmd=$(jq -r '.tool_input.command // ""')
 [[ "$cmd" =~ agentcore[[:space:]]+(launch|deploy) ]] || exit 0
 
 agent_dir="$CLAUDE_PROJECT_DIR/agent"
+
+# Teardown (`agentcore remove all` + deploy) must never be blocked.
+[[ "$cmd" =~ remove[[:space:]]+all ]] && exit 0
+
+# The CodeZip build uploads EVERYTHING in agent/ except .venv/.git/__pycache__, including a .env.
+if [[ -e "$agent_dir/.env" ]]; then
+  echo "Blocked: agent/.env exists and would be uploaded with the agent code. Move it to the project root: mv agent/.env .env" >&2
+  exit 2
+fi
 latest=$(ls -t "$agent_dir"/evals/results/*.json 2>/dev/null | head -1)
 if [[ -z "$latest" ]]; then
   echo "Blocked: no eval results found. Run /eval and get a PASS before deploying." >&2

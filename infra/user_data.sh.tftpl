@@ -1,0 +1,53 @@
+#!/bin/bash
+# Boots the Book Review App with Docker Compose. Logs: /var/log/cloud-init-output.log
+set -euxo pipefail
+
+dnf install -y docker git
+systemctl enable --now docker
+
+# Docker Compose v2 plugin (not packaged on Amazon Linux 2023)
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-aarch64" \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+# (python reads the whole response; `grep -m1` would close the pipe early and fail under pipefail)
+BUILDX=$(curl -fsSL https://api.github.com/repos/docker/buildx/releases/latest | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')
+curl -fsSL "https://github.com/docker/buildx/releases/download/$${BUILDX}/buildx-$${BUILDX}.linux-arm64" \
+  -o /usr/local/lib/docker/cli-plugins/docker-buildx
+chmod +x /usr/local/lib/docker/cli-plugins/docker-buildx
+
+# 2 GB swap: Next.js compiles pages on first visit
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+
+%{ if bundle_s3_uri != "" ~}
+dnf install -y unzip
+aws s3 cp "${bundle_s3_uri}" /tmp/app.zip --region "${region}"
+mkdir -p /opt/app && unzip -q /tmp/app.zip -d /opt/app
+%{ else ~}
+git clone --depth 1 --branch "${repo_ref}" "${repo_url}" /opt/app
+%{ endif ~}
+cd /opt/app
+
+# Never trace secrets: `set -x` would print the key into the EC2 console log.
+set +x
+AGENT_API_KEY=$(aws secretsmanager get-secret-value --region "${region}" --secret-id "${secret_id}" \
+  --query SecretString --output text)
+
+# Production settings on top of the course's docker-compose.yml
+cat > docker-compose.override.yml <<YAML
+services:
+  backend:
+    environment:
+      AGENT_API_KEY: "$AGENT_API_KEY"
+      ALLOWED_ORIGINS: "https://${site_domain}"
+      AGENT_RUNTIME_NAME: "${agent_runtime_name}"
+      AWS_REGION: "${region}"
+  frontend:
+    environment:
+      NEXT_PUBLIC_API_URL: "https://${site_domain}/api"
+YAML
+chmod 600 docker-compose.override.yml
+unset AGENT_API_KEY
+set -x
+
+docker compose up -d --build

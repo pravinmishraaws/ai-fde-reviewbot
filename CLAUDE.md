@@ -7,6 +7,7 @@ This is the course project for the AI FDE crash course.
 - `backend/`: Express + Sequelize API (MySQL, or SQLite with `DB_DIALECT=sqlite`). Tests: `cd backend && npm test`
 - `frontend/`: Next.js app. Moderators see `/moderation`.
 - `agent/`: ReviewBot, Python + Strands Agents on Amazon Bedrock. Tests: `cd agent && uv run pytest -q`
+- `infra/` (Terraform) and `agentcore/` (AgentCore CLI): the AWS deployment. Steps in `infra/README.md`.
 - `docs/`: the engagement documents: `client-brief.md` → `discovery.md` → `design.md` (signed-off success criteria + autonomy rule).
 - Skills: `/run-agent`, `/eval`
 - Hooks (`.claude/settings.json`): block commits with AWS keys or `.env`, and block `agentcore deploy` without a passing eval
@@ -23,7 +24,7 @@ This is the course project for the AI FDE crash course.
 - Business rules (what gets published) live in backend code, not in the prompt.
 - The model judges ONE review per call and has no tools (`agent/reviewbot/agent.py`). Don't give it API tools again; code calls the API.
 - Untrusted review text always goes through `review_prompt()` with defenses on (tagged, `<` and `>` neutralized). New attacks go into `agent/evals/attacks.jsonl`.
-- Local settings live in `.env` at the project root.
+- Local settings live in `.env` at the project root, never in `agent/`. Everything in `agent/` is zipped and uploaded by `agentcore deploy`.
 - The model is Claude on Amazon Bedrock only. Don't add other model providers.
 - Run both test suites after any change to moderation code.
 - Run `/eval` after any change to the prompt, guidelines or model. Never edit golden labels just to make an eval pass.

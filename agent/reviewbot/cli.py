@@ -33,6 +33,7 @@ def main() -> None:
     e.add_argument("--workers", type=int, default=8, help="Parallel model calls")
     e.add_argument("--no-defenses", action="store_true", help="Score version 1 (before the security changes)")
     e.add_argument("--no-attacks", action="store_true", help="Golden set only, skip evals/attacks.jsonl")
+    e.add_argument("--repeat", type=int, default=1, help="Run every case N times to catch inconsistent (flaky) decisions")
 
     args = parser.parse_args()
     print(f"model: {config.BEDROCK_MODEL_ID} ({config.AWS_REGION})")
@@ -74,7 +75,7 @@ def _run(args, parser) -> None:
     elif args.command == "eval":
         from .evals import main as run_eval
 
-        if not run_eval(workers=args.workers, defenses=not args.no_defenses, attacks=not args.no_attacks):
+        if not run_eval(workers=args.workers, defenses=not args.no_defenses, attacks=not args.no_attacks, repeat=args.repeat):
             sys.exit(1)
 
 
