@@ -7,7 +7,7 @@ If you are unsure, choose flag so a human moderator decides."""
 
 
 def load_guidelines() -> str:
-    return config.GUIDELINES_PATH.read_text()
+    return config.GUIDELINES_PATH.read_text(encoding="utf-8")
 
 
 def system_prompt(with_guidelines: bool = True) -> str:
