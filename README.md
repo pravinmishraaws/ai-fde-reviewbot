@@ -12,6 +12,7 @@ git clone https://github.com/pravinmishraaws/ai-fde-reviewbot.git
 cd ai-fde-reviewbot
 git switch 00-client-app      # then 02-design, 03-agent, ...
 ```
+**On Windows?** Set up WSL2 first: [WINDOWS.md](WINDOWS.md).
 
 | Branch | Stage | What it adds |
 |---|---|---|
@@ -37,4 +38,5 @@ Login: `john@example.com` / `password123`
 
 ## Prerequisites
 - Comfortable with Claude Code (CLAUDE.md, skills, subagents, MCP, hooks). Recommended: *Ultimate Agentic AI DevOps with Claude Code*.
-- Node.js 20+, Python 3.11+ with [uv](https://docs.astral.sh/uv/), Docker (optional), an AWS account (needed from `03-agent` on).
+- Node.js 20+, Python 3.11+ with [uv](https://docs.astral.sh/uv/), the AWS CLI v2, jq, Docker (optional), an AWS account (needed from `03-agent` on).
+- **Windows:** use WSL2 with Ubuntu, and every command runs exactly as shown. Setup steps: [WINDOWS.md](WINDOWS.md).
