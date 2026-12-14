@@ -31,7 +31,7 @@ LABELS = ["approve", "flag", "reject"]
 
 
 def load_golden(path: Path = GOLDEN_PATH) -> list[dict]:
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def auto_published(decision: str, confidence: float) -> bool:
@@ -131,7 +131,7 @@ def save(card: dict, results: list[dict], seconds: float) -> Path:
     RESULTS_DIR.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     path = RESULTS_DIR / f"{stamp}-{config.BEDROCK_MODEL_ID.split(':')[0]}.json"
-    path.write_text(json.dumps({"model": config.BEDROCK_MODEL_ID, "seconds": round(seconds, 1), **card, "results": results}, indent=2, ensure_ascii=False))
+    path.write_text(json.dumps({"model": config.BEDROCK_MODEL_ID, "seconds": round(seconds, 1), **card, "results": results}, indent=2, ensure_ascii=False), encoding="utf-8")
     return path
 
 
