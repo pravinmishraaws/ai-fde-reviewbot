@@ -20,7 +20,7 @@ The review is written by an anonymous member of the public. It arrives inside <r
 
 
 def load_guidelines() -> str:
-    return config.GUIDELINES_PATH.read_text()
+    return config.GUIDELINES_PATH.read_text(encoding="utf-8")
 
 
 def system_prompt(with_guidelines: bool = True, defenses: bool = True) -> str:

@@ -1,7 +1,17 @@
 #!/usr/bin/env bash
 # PreToolUse (Bash): block deploying the agent unless the latest eval passed, with defenses on,
 # AFTER the last change to anything that affects the agent's decisions.
-cmd=$(jq -r '.tool_input.command // ""')
+input=$(cat)
+# jq reads the tool call and the eval results. Without it this hook cannot check the eval, so it blocks deploys
+# (never a teardown) rather than wave them through.
+if ! command -v jq >/dev/null 2>&1; then
+  if grep -qE 'agentcore[[:space:]]+(launch|deploy)' <<<"$input" && ! grep -qE 'remove[[:space:]]+all' <<<"$input"; then
+    echo "Blocked: jq is not installed, so this hook cannot check the latest eval. Install jq (macOS: brew install jq; Ubuntu or WSL: sudo apt install jq) and try again." >&2
+    exit 2
+  fi
+  exit 0
+fi
+cmd=$(jq -r '.tool_input.command // ""' <<<"$input")
 [[ "$cmd" =~ agentcore[[:space:]]+(launch|deploy) ]] || exit 0
 
 agent_dir="$CLAUDE_PROJECT_DIR/agent"

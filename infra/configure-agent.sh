@@ -3,6 +3,7 @@
 # Run from anywhere after `terraform apply`:  infra/configure-agent.sh
 set -euo pipefail
 cd "$(dirname "$0")"
+command -v jq >/dev/null 2>&1 || { echo "jq is not installed. Install it (macOS: brew install jq; Ubuntu or WSL: sudo apt install jq) and run this again." >&2; exit 1; }
 
 api_url=$(terraform output -raw api_url)
 role_arn=$(terraform output -raw agent_runtime_role_arn)
