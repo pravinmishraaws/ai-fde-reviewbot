@@ -18,6 +18,7 @@ The app had a few latent bugs. We fixed only what was needed to run it, and note
 | `*/Dockerfile` | Node 18 (end of life) | Node 22, plus `.dockerignore` |
 
 ## Check it works
+On Windows, run these inside WSL2 (Ubuntu): see [WINDOWS.md](WINDOWS.md).
 ```bash
 cd backend && npm install && DB_DIALECT=sqlite npm start
 curl -s localhost:3001/api/reviews/1     # spam is public right now
