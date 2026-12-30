@@ -14,7 +14,7 @@ Open **PowerShell as administrator** (right-click, *Run as administrator*):
 wsl --install
 ```
 
-Restart Windows. Open **Ubuntu** from the Start menu and choose a Linux user name and password. From here on, every command runs in this Ubuntu terminal.
+Restart Windows. Open **Ubuntu** from the Start menu and choose a Linux user name and password. (Already have an older Ubuntu? Check with `lsb_release -r`. The app needs 24.04 or newer.) From here on, every command runs in this Ubuntu terminal.
 
 ## 2. Install the tools inside Ubuntu
 
