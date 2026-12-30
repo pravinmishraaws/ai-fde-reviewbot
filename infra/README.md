@@ -29,8 +29,18 @@ agentcore traces runtime list --since 30m
 ```
 
 ## 3. Try it
-Open `site_url`, log in as `john@example.com` / `password123`, post a review. Then log in as
-`mod@example.com` / `moderator123` and open `/moderation`: ReviewBot's recommendation appears within seconds.
+Open `site_url`, log in as `john@example.com` / `password123`, post a review. Then log in as the moderator
+`mod@example.com` and open `/moderation`: ReviewBot's recommendation appears within seconds.
+
+**The moderator password on AWS is not `moderator123`.** That one is public, so the live site gets its own random
+password. Show it with:
+```bash
+cd infra && eval "$(terraform output -raw moderator_password_command)"
+```
+
+## Change the app or a key later
+`terraform apply`, then `$(terraform output -raw update_command)`. The server and its database stay. If a plan says
+`aws_instance.app must be replaced`, stop and read `docs/runbook.md`, part 6: the reviews are on that server.
 
 ## 4. Tear down
 `/teardown` (or follow `.claude/skills/teardown/SKILL.md`).

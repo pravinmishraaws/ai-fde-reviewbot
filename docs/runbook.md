@@ -14,11 +14,12 @@ Reader → CloudFront → EC2 (frontend, API, MySQL) → AgentCore Runtime (Revi
 ## Where things are
 | Thing | Where |
 |---|---|
-| Site / moderator queue | `https://<cloudfront>/` and `/moderation` (moderator account) |
+| Site / moderator queue | `https://<cloudfront>/` and `/moderation` (login `mod@example.com`; `terraform output -raw moderator_password_command` prints the command that shows the password) |
 | Agent runtime | AgentCore runtime `ReviewBot_default_moderator`, eu-central-1 |
 | Community guidelines (the agent's rules) | `agent/guidelines.md` |
 | Publish rule (confidence threshold) | `backend/src/moderationPolicy.js`, env `AUTO_APPROVE_MIN_CONFIDENCE` |
 | Agent key | Secrets Manager `reviewbot/agent-api-key` |
+| Login signing key, database and moderator passwords | Secrets Manager `reviewbot/app` |
 | Infrastructure | `infra/` (Terraform), `agentcore/` (AgentCore CLI) |
 
 ## Daily checks (2 minutes)
@@ -32,7 +33,7 @@ Nothing is lost: pending reviews are simply not public. Moderators can still app
 - `agentcore status`: is the runtime `deployed`?
 - `agentcore logs runtime --since 1h --level error`. Common causes:
   - `AccessDeniedException` on Bedrock: the model or permission changed. Check the `reviewbot-agent-runtime-role` policy.
-  - `401 Invalid agent key`: the key was rotated but the app wasn't restarted (see incident 3).
+  - `401 Invalid agent key`: the key was changed but the app still has the old one (see incident 3, step 2).
 - On the server (`aws ssm start-session --target <instance-id>`): `cd /opt/app && docker compose logs backend | grep ReviewBot`
 - Moderate the backlog by hand: `agentcore invoke --runtime moderator --payload '{"limit": 50}'`
 
@@ -44,14 +45,28 @@ Nothing is lost: pending reviews are simply not public. Moderators can still app
 5. **Short-term safety valve:** raise `AUTO_APPROVE_MIN_CONFIDENCE` (e.g. to `0.97`) so fewer reviews auto-publish while you fix it.
 
 ### 3. Rotate the agent key (suspected leak, or every 90 days)
-`cd infra && terraform apply -replace=random_password.agent_api_key`
-This replaces the server, which re-reads the key at boot. ReviewBot reads it on every run, so it needs no redeploy.
+1. Make the new key: `cd infra && terraform apply -replace=random_password.agent_api_key`
+2. Give it to the app: `$(terraform output -raw update_command)`. It takes a few minutes. Until it is done, ReviewBot gets `401 Invalid agent key` and new reviews stay pending. Nothing is lost.
+
+The server and its database stay. ReviewBot reads the key on every run, so it needs no redeploy.
+
+This works for the agent key only. Do not replace the database passwords this way: MySQL keeps the old ones, and the app could no longer log in.
 
 ### 4. Change the rules
 Edit `agent/guidelines.md` → `uv run reviewbot eval --repeat 3` → if it passes, `agentcore deploy`. The deploy hook blocks deploys without a passing eval after the change.
 
 ### 5. Change the model
 Set `BEDROCK_MODEL_ID` in `agentcore/agentcore.json` **and** `bedrock_model_id` in Terraform (the IAM policy allows one model). Run the eval with the new model first: newer isn't automatically better (Haiku 5.5 was 2× slower here).
+
+### 6. Update the app, and keep the reviews
+**The reviews live in MySQL on the server's own disk. A new server starts with an empty database.**
+1. New app code: `terraform apply` uploads it, then `$(terraform output -raw update_command)` starts it on the same server. The reviews stay.
+2. **Read every plan before you say yes.** If it says `aws_instance.app must be replaced`, stop: the reviews would be lost.
+3. Must the server be replaced anyway? First save its disk, and wait until the snapshot says `completed`:
+   `aws ec2 create-snapshots --instance-specification InstanceId=$(terraform output -raw instance_id) --description "before new server"`
+   `terraform destroy` does not delete snapshots, and they cost a little every month. Delete them yourself when you no longer need them.
+
+For a real client, the next step is a managed database (Amazon RDS) with automatic backups.
 
 ## Ownership after handover
 | Area | Owner |

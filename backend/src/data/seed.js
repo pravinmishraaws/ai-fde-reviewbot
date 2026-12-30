@@ -1,6 +1,7 @@
 // Demo data for the course. Runs only when the tables are empty.
 // Logins (local demo only):  reader: john@example.com / password123
 //                            moderator: mod@example.com / moderator123
+// On AWS the moderator gets a random password (DEMO_MODERATOR_PASSWORD, see infra/secrets.tf).
 const bcrypt = require("bcryptjs");
 
 const BOOKS = [
@@ -42,7 +43,7 @@ async function seed({ User, Book, Review }) {
       { name: "Anna K.", email: "anna@example.com", password: pw },
       { name: "Deals4U", email: "deals@example.com", password: pw },
       { name: "Mark T.", email: "mark@example.com", password: pw },
-      { name: "Moderator", email: "mod@example.com", password: await bcrypt.hash("moderator123", 10), isModerator: true },
+      { name: "Moderator", email: "mod@example.com", password: await bcrypt.hash(process.env.DEMO_MODERATOR_PASSWORD || "moderator123", 10), isModerator: true },
     ]);
     console.log("👤 Sample users added!");
   }
