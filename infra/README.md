@@ -16,6 +16,9 @@ terraform apply       # or /tf-apply  (~10 min, CloudFront is the slow part)
 terraform output
 ```
 
+**`InsufficientInstanceCapacity`?** AWS has no free server of this size in that data centre right now. Use another one, and
+keep the same value in every later `plan` and `apply`: add `zone = "b"` (or `"c"`) to `infra/terraform.tfvars`.
+
 ## 2. The agent
 1. Copy the Terraform outputs into the agent config: `infra/configure-agent.sh`
 2. Check the eval passes (the deploy hook enforces it): `/eval` (`uv run reviewbot eval --repeat 3`)
