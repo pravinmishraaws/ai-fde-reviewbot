@@ -39,8 +39,20 @@ cd infra && eval "$(terraform output -raw moderator_password_command)"
 ```
 
 ## Change the app or a key later
-`terraform apply`, then `$(terraform output -raw update_command)`. The server and its database stay. If a plan says
-`aws_instance.app must be replaced`, stop and read `docs/runbook.md`, part 6: the reviews are on that server.
+1. `terraform apply`
+2. `$(terraform output -raw update_command)`. It prints an id and works in the background for a few minutes.
+3. Check the result with that id. It must say `Success`:
+```bash
+aws ssm list-command-invocations --region eu-central-1 --command-id <id> --details \
+  --query 'CommandInvocations[0].[Status,CommandPlugins[0].Output]' --output text
+```
+
+**The reviews live on the server's own disk, and a new server starts with an empty database.** If a plan says
+`aws_instance.app must be replaced`, stop and save the disk first (see "Updates and backups" in `docs/runbook.md`,
+branch `07-handover`).
+
+Deployed before January 2027? Then the first `terraform apply` replaces the server once. That is expected: the demo
+reviews start again, and the moderator gets a new password.
 
 ## 4. Tear down
 `/teardown` (or follow `.claude/skills/teardown/SKILL.md`).

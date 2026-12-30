@@ -30,6 +30,7 @@ cat > /opt/reviewbot/update.sh <<'SCRIPT'
 #!/bin/bash
 # No `set -x` in this file: it would print the secrets into the logs.
 set -euo pipefail
+export HOME="$${HOME:-/root}" # Systems Manager may start this script without it
 
 %{ if bundle_s3_uri != "" ~}
 aws s3 cp "${bundle_s3_uri}" /tmp/app.zip --region "${region}" --only-show-errors
@@ -37,7 +38,8 @@ mkdir -p /opt/app && rm -rf /opt/app/backend /opt/app/frontend
 unzip -qo /tmp/app.zip -d /opt/app
 %{ else ~}
 if [ -d /opt/app/.git ]; then
-  git -C /opt/app fetch --depth 1 origin "${repo_ref}" && git -C /opt/app reset --hard FETCH_HEAD
+  git -C /opt/app fetch --depth 1 origin "${repo_ref}"
+  git -C /opt/app reset --hard FETCH_HEAD
 else
   git clone --depth 1 --branch "${repo_ref}" "${repo_url}" /opt/app
 fi
@@ -74,6 +76,7 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: "https://${site_domain}/api"
 YAML
+chmod 600 docker-compose.override.yml
 umask 022
 
 docker compose up -d --build

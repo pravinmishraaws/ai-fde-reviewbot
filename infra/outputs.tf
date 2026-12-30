@@ -29,6 +29,6 @@ output "moderator_password_command" {
 }
 
 output "update_command" {
-  description = "Brings new app code or a new agent key to the running server. The database stays"
-  value       = "aws ssm send-command --region ${var.region} --instance-ids ${aws_instance.app.id} --document-name AWS-RunShellScript --parameters commands=/opt/reviewbot/update.sh"
+  description = "Brings new app code or a new agent key to the running server. The database stays. Prints an id: check the result as shown in infra/README.md"
+  value       = "aws ssm send-command --region ${var.region} --instance-ids ${aws_instance.app.id} --document-name AWS-RunShellScript --parameters commands=/opt/reviewbot/update.sh --query Command.CommandId --output text"
 }
