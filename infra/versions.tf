@@ -12,7 +12,8 @@ terraform {
 }
 
 provider "aws" {
-  region = var.region
+  region      = var.region
+  max_retries = 10 # show an AWS error after a few minutes, not after half an hour
 
   default_tags {
     tags = {

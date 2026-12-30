@@ -4,6 +4,12 @@ variable "region" {
   default     = "eu-central-1"
 }
 
+variable "zone" {
+  description = "Data centre in the region: a, b or c. Change it if AWS says InsufficientInstanceCapacity"
+  type        = string
+  default     = "a"
+}
+
 variable "app_repo_url" {
   description = "Git URL of the course repo / your fork. Empty = upload the local code instead (see artifacts.tf)"
   type        = string
