@@ -26,7 +26,7 @@ Eval: 53 cases, each run 3×, 2026-11-12.
 
 ## What it costs
 - **≈ $0.002 per review** (model + agent runtime).
-- **≈ $1.50/day** for the demo infrastructure (one small server + CDN). A production setup would size this to your traffic.
+- **≈ $1.15/day** for the demo infrastructure (one small server + CDN). A production setup would size this to your traffic.
 
 ## What you should know (known limits)
 1. **It was wrong once in production, and we fixed it.** A spoiler for *The Phoenix Project* was auto-published on the first day. ReviewBot sometimes decided that a "business novel" isn't fiction, so the guideline didn't apply. We clarified the guideline (now rejected 40 out of 40 times) and changed the eval to run every case 3 times, because a single run missed a 1-in-10 failure.

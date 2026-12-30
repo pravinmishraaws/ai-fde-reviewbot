@@ -14,7 +14,7 @@ data "archive_file" "app" {
   # Only what docker compose needs: backend/, frontend/ and docker-compose.yml
   excludes = [
     "agent/**", "agentcore/**", "infra/**", "ansible/**", ".claude/**", ".git/**",
-    "**/node_modules/**", "**/.next/**", "**/*.sqlite", "**/.DS_Store", ".env", "*.md", "*.yaml",
+    "**/node_modules/**", "**/.next/**", "**/*.sqlite", "**/.DS_Store", ".env", "**/.env", "docker-compose.override.yml", "*.md", "*.yaml",
   ]
 }
 

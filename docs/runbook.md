@@ -25,7 +25,7 @@ Reader → CloudFront → EC2 (frontend, API, MySQL) → AgentCore Runtime (Revi
 ## Daily checks (2 minutes)
 1. **Queue size:** open `/moderation`. A growing queue means more work for moderators. If *everything* is pending with no AI recommendation, ReviewBot isn't running (see incident 1).
 2. **Errors:** `agentcore logs runtime --since 24h --level error` should be empty.
-3. **Cost:** Cost Explorer, filter tag `Project=reviewbot`. Expect ≈ $0.002 per review plus ≈ $1.50/day of infrastructure.
+3. **Cost:** Cost Explorer, filter tag `Project=reviewbot`. Expect ≈ $0.002 per review plus ≈ $1.15/day of infrastructure.
 
 ## Common incidents
 ### 1. Reviews stay "pending", with no AI recommendation
@@ -46,11 +46,11 @@ Nothing is lost: pending reviews are simply not public. Moderators can still app
 
 ### 3. Rotate the agent key (suspected leak, or every 90 days)
 1. Make the new key: `cd infra && terraform apply -replace=random_password.agent_api_key`
-2. Give it to the app: `$(terraform output -raw update_command)`. It takes a few minutes. Until it is done, ReviewBot gets `401 Invalid agent key` and new reviews stay pending. Nothing is lost.
+2. Give it to the app: `$(terraform output -raw update_command)`. It takes a few minutes; check that it worked (see "Updates and backups"). Until it is done, ReviewBot gets `401 Invalid agent key` and new reviews stay pending. Nothing is lost.
 
 The server and its database stay. ReviewBot reads the key on every run, so it needs no redeploy.
 
-This works for the agent key only. Do not replace the database passwords this way: MySQL keeps the old ones, and the app could no longer log in.
+This works for the agent key only. Do not replace the database or moderator passwords this way: the database keeps the old ones, so the app or the moderator could no longer log in.
 
 ### 4. Change the rules
 Edit `agent/guidelines.md` → `uv run reviewbot eval --repeat 3` → if it passes, `agentcore deploy`. The deploy hook blocks deploys without a passing eval after the change.
@@ -58,13 +58,19 @@ Edit `agent/guidelines.md` → `uv run reviewbot eval --repeat 3` → if it pass
 ### 5. Change the model
 Set `BEDROCK_MODEL_ID` in `agentcore/agentcore.json` **and** `bedrock_model_id` in Terraform (the IAM policy allows one model). Run the eval with the new model first: newer isn't automatically better (Haiku 5.5 was 2× slower here).
 
-### 6. Update the app, and keep the reviews
+## Updates and backups
 **The reviews live in MySQL on the server's own disk. A new server starts with an empty database.**
-1. New app code: `terraform apply` uploads it, then `$(terraform output -raw update_command)` starts it on the same server. The reviews stay.
-2. **Read every plan before you say yes.** If it says `aws_instance.app must be replaced`, stop: the reviews would be lost.
-3. Must the server be replaced anyway? First save its disk, and wait until the snapshot says `completed`:
-   `aws ec2 create-snapshots --instance-specification InstanceId=$(terraform output -raw instance_id) --description "before new server"`
-   `terraform destroy` does not delete snapshots, and they cost a little every month. Delete them yourself when you no longer need them.
+
+**New app code:** `cd infra && terraform apply` uploads it, then `$(terraform output -raw update_command)` starts it on the same server. The reviews stay.
+
+**Did the update work?** The update command prints an id. This must say `Success`; if it does not, the old version is still running:
+`aws ssm list-command-invocations --region eu-central-1 --command-id <id> --details --query 'CommandInvocations[0].[Status,CommandPlugins[0].Output]' --output text`
+
+**Read every plan before you say yes.** If it says `aws_instance.app must be replaced`, stop: the reviews would be lost. Must it happen anyway? First save the server's disk, and wait until the snapshot says `completed`:
+`aws ec2 create-snapshots --region eu-central-1 --instance-specification InstanceId=$(terraform output -raw instance_id) --description "before new server"`
+
+- Getting the reviews back from a snapshot is manual work: make a volume from it, attach it to the new server, and copy the MySQL data over. Practise it before you need it.
+- `terraform destroy` does not delete snapshots, and they cost a little every month. Delete them yourself when you no longer need them.
 
 For a real client, the next step is a managed database (Amazon RDS) with automatic backups.
 
