@@ -21,23 +21,51 @@ fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /
 
 %{ if bundle_s3_uri != "" ~}
 dnf install -y unzip
-aws s3 cp "${bundle_s3_uri}" /tmp/app.zip --region "${region}"
-mkdir -p /opt/app && unzip -q /tmp/app.zip -d /opt/app
+%{ endif ~}
+
+# update.sh gets the app code and the secrets, and (re)starts the app. It runs now, and again whenever the
+# code or a key changes. MySQL keeps its data: `docker compose up` never deletes the volume.
+mkdir -p /opt/reviewbot
+cat > /opt/reviewbot/update.sh <<'SCRIPT'
+#!/bin/bash
+# No `set -x` in this file: it would print the secrets into the logs.
+set -euo pipefail
+
+%{ if bundle_s3_uri != "" ~}
+aws s3 cp "${bundle_s3_uri}" /tmp/app.zip --region "${region}" --only-show-errors
+mkdir -p /opt/app && rm -rf /opt/app/backend /opt/app/frontend
+unzip -qo /tmp/app.zip -d /opt/app
 %{ else ~}
-git clone --depth 1 --branch "${repo_ref}" "${repo_url}" /opt/app
+if [ -d /opt/app/.git ]; then
+  git -C /opt/app fetch --depth 1 origin "${repo_ref}" && git -C /opt/app reset --hard FETCH_HEAD
+else
+  git clone --depth 1 --branch "${repo_ref}" "${repo_url}" /opt/app
+fi
 %{ endif ~}
 cd /opt/app
 
-# Never trace secrets: `set -x` would print the key into the EC2 console log.
-set +x
-AGENT_API_KEY=$(aws secretsmanager get-secret-value --region "${region}" --secret-id "${secret_id}" \
-  --query SecretString --output text)
+secret() { aws secretsmanager get-secret-value --region "${region}" --secret-id "$1" --query SecretString --output text; }
+AGENT_API_KEY=$(secret "${secret_id}")
+APP_SECRETS=$(secret "${app_secrets_id}")
+app_secret() { python3 -c 'import json,sys; print(json.load(sys.stdin)[sys.argv[1]])' "$1" <<< "$APP_SECRETS"; }
+JWT_SECRET=$(app_secret jwt_secret)
+DB_PASSWORD=$(app_secret db_password)
+DB_ROOT_PASSWORD=$(app_secret db_root_password)
+MODERATOR_PASSWORD=$(app_secret moderator_password)
 
-# Production settings on top of the course's docker-compose.yml
+# Production settings on top of the course's docker-compose.yml. Only root can read this file.
+umask 077
 cat > docker-compose.override.yml <<YAML
 services:
+  mysql:
+    environment:
+      MYSQL_ROOT_PASSWORD: "$DB_ROOT_PASSWORD"
+      MYSQL_PASSWORD: "$DB_PASSWORD"
   backend:
     environment:
+      DB_PASS: "$DB_PASSWORD"
+      JWT_SECRET: "$JWT_SECRET"
+      DEMO_MODERATOR_PASSWORD: "$MODERATOR_PASSWORD"
       AGENT_API_KEY: "$AGENT_API_KEY"
       ALLOWED_ORIGINS: "https://${site_domain}"
       AGENT_RUNTIME_NAME: "${agent_runtime_name}"
@@ -46,8 +74,9 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: "https://${site_domain}/api"
 YAML
-chmod 600 docker-compose.override.yml
-unset AGENT_API_KEY
-set -x
+umask 022
 
 docker compose up -d --build
+SCRIPT
+chmod 700 /opt/reviewbot/update.sh
+/opt/reviewbot/update.sh

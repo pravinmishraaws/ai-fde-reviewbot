@@ -64,12 +64,20 @@ resource "aws_instance" "app" {
     secret_id          = aws_secretsmanager_secret.agent_api_key.name
     site_domain        = aws_cloudfront_distribution.app.domain_name
     agent_runtime_name = var.agent_runtime_name
+    app_secrets_id     = aws_secretsmanager_secret.app.name
   })
   user_data_replace_on_change = true
 
+  # The reviews live in MySQL on this server's own disk, so a new server means an empty database.
+  # Amazon publishes a new image every few weeks. Without this line, the next `terraform apply` would
+  # replace the server for it. App changes and new keys go to the running server with update.sh.
+  lifecycle {
+    ignore_changes = [ami]
+  }
+
   tags = { Name = "${local.name}-app" }
 
-  depends_on = [aws_secretsmanager_secret_version.agent_api_key]
+  depends_on = [aws_secretsmanager_secret_version.agent_api_key, aws_secretsmanager_secret_version.app]
 }
 
 resource "aws_eip_association" "app" {

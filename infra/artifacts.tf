@@ -36,7 +36,7 @@ resource "aws_s3_bucket_public_access_block" "artifacts" {
 resource "aws_s3_object" "app" {
   count  = local.use_local_bundle ? 1 : 0
   bucket = aws_s3_bucket.artifacts[0].id
-  key    = "app-${data.archive_file.app[0].output_md5}.zip"
+  key    = "app.zip" # a fixed name: new code must not replace the server and its database
   source = data.archive_file.app[0].output_path
   etag   = data.archive_file.app[0].output_md5
 }

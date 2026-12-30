@@ -89,7 +89,7 @@ resource "aws_iam_role_policy" "agent_runtime" {
 
 # ---------------------------------------------------------------------------
 # 2. The EC2 instance role: what the Book Review App may do.
-#    Read the agent key, start ReviewBot, and let us in via Session Manager (no SSH).
+#    Read the agent key and the app's own secrets, start ReviewBot, and let us in via Session Manager (no SSH).
 # ---------------------------------------------------------------------------
 resource "aws_iam_role" "app" {
   name = "${local.name}-app-role"
@@ -117,10 +117,10 @@ resource "aws_iam_role_policy" "app" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "ReadTheAgentKey"
+        Sid      = "ReadTheAgentKeyAndTheAppSecrets"
         Effect   = "Allow"
         Action   = "secretsmanager:GetSecretValue"
-        Resource = aws_secretsmanager_secret.agent_api_key.arn
+        Resource = [aws_secretsmanager_secret.agent_api_key.arn, aws_secretsmanager_secret.app.arn]
       },
       {
         Sid      = "StartReviewBot"
