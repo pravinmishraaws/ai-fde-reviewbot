@@ -12,7 +12,7 @@ fi
 cmd=$(jq -r '.tool_input.command // ""' <<<"$input")
 [[ "$cmd" =~ git[[:space:]]+commit ]] || exit 0
 
-if git diff --cached --name-only | grep -qE '^(agent/)?\.env$'; then
+if git diff --cached --name-only | grep -qE '^(agent/|backend/)?\.env$'; then
   echo "Blocked: a .env file is staged. It holds your local keys and settings. Unstage it: git restore --staged <file>" >&2
   exit 2
 fi
